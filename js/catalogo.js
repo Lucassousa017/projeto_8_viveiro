@@ -126,4 +126,142 @@ campoBusca.addEventListener("input", exibirCatalogo);
 filtroCategoria.addEventListener("change", exibirCatalogo);
 
 // ===== Início =====
+// ===== Parte 2: validação e cadastro =====
+const formularioProduto = document.getElementById("formulario-produto");
+const campoNome = document.getElementById("campo-nome");
+const campoCategoria = document.getElementById("campo-categoria");
+const campoPreco = document.getElementById("campo-preco");
+const campoDesconto = document.getElementById("campo-desconto");
+const campoAmbiente = document.getElementById("campo-ambiente");
+const erroNome = document.getElementById("erro-nome");
+const erroCategoria = document.getElementById("erro-categoria");
+const erroPreco = document.getElementById("erro-preco");
+const erroDesconto = document.getElementById("erro-desconto");
+const erroAmbiente = document.getElementById("erro-ambiente");
+const alertaGeral = document.getElementById("alerta-geral");
+
+function mostrarErro(campo, erro, mensagem) {
+    campo.classList.add("is-invalid");
+    erro.textContent = mensagem;
+}
+
+function limparErro(campo, erro) {
+    campo.classList.remove("is-invalid");
+    erro.textContent = "";
+}
+
+function limparTodosOsErros() {
+    limparErro(campoNome, erroNome);
+    limparErro(campoCategoria, erroCategoria);
+    limparErro(campoPreco, erroPreco);
+    limparErro(campoDesconto, erroDesconto);
+    limparErro(campoAmbiente, erroAmbiente);
+}
+
+function mostrarAlerta(mensagem, tipo) {
+    alertaGeral.className = "alert alert-" + tipo;
+    alertaGeral.textContent = mensagem;
+}
+
+// Campo vazio não vira zero: devolve null
+function lerNumero(campo) {
+    if (campo.value.trim() === "") {
+        return null;
+    }
+    return Number(campo.value);
+}
+
+// Valida todos os campos. Devolve os dados ou null se houver erro
+function validarFormulario() {
+    let valido = true;
+
+    const nome = campoNome.value.trim();
+    const categoria = campoCategoria.value;
+    const preco = lerNumero(campoPreco);
+    const desconto = lerNumero(campoDesconto);
+    const ambiente = campoAmbiente.value.trim();
+
+    if (nome.length < 2) {
+        mostrarErro(campoNome, erroNome, "Informe o nome com pelo menos 2 caracteres.");
+        valido = false;
+    } else {
+        limparErro(campoNome, erroNome);
+    }
+
+    if (categoria === "") {
+        mostrarErro(campoCategoria, erroCategoria, "Selecione uma categoria.");
+        valido = false;
+    } else {
+        limparErro(campoCategoria, erroCategoria);
+    }
+
+    if (preco === null) {
+        mostrarErro(campoPreco, erroPreco, "Informe o preço.");
+        valido = false;
+    } else if (!Number.isFinite(preco) || preco < 0) {
+        mostrarErro(campoPreco, erroPreco, "O preço deve ser um número maior ou igual a zero.");
+        valido = false;
+    } else {
+        limparErro(campoPreco, erroPreco);
+    }
+
+    if (desconto === null) {
+        mostrarErro(campoDesconto, erroDesconto, "Informe o desconto.");
+        valido = false;
+    } else if (!Number.isFinite(desconto) || desconto < 0 || desconto > 100) {
+        mostrarErro(campoDesconto, erroDesconto, "O desconto deve estar entre 0 e 100.");
+        valido = false;
+    } else {
+        limparErro(campoDesconto, erroDesconto);
+    }
+
+    if (ambiente.length < 2) {
+        mostrarErro(campoAmbiente, erroAmbiente, "Informe o ambiente com pelo menos 2 caracteres.");
+        valido = false;
+    } else {
+        limparErro(campoAmbiente, erroAmbiente);
+    }
+
+    if (!valido) {
+        return null;
+    }
+
+    return { nome: nome, categoria: categoria, preco: preco, desconto: desconto, ambiente: ambiente };
+}
+
+function cadastrarProduto(dados) {
+    const novoProduto = {
+        id: proximoId,
+        nome: dados.nome,
+        categoria: dados.categoria,
+        preco: dados.preco,
+        desconto: dados.desconto,
+        ambiente: dados.ambiente
+    };
+
+    proximoId++;
+    produtos.push(novoProduto);
+}
+
+function limparFormulario() {
+    formularioProduto.reset();
+    limparTodosOsErros();
+}
+
+formularioProduto.addEventListener("submit", function (evento) {
+    evento.preventDefault();
+
+    const dados = validarFormulario();
+
+    if (dados === null) {
+        mostrarAlerta("Corrija os campos indicados.", "danger");
+        return;
+    }
+
+    cadastrarProduto(dados);
+    exibirCatalogo();
+    mostrarAlerta("Produto cadastrado com sucesso!", "success");
+    limparFormulario();
+    campoNome.focus();
+});
 exibirCatalogo();
