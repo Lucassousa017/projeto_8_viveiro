@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Viveiro Verde Perto</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="css/estilo.css" rel="stylesheet">
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success">
+        <div class="container">
+            <a class="navbar-brand" href="#">Viveiro Verde Perto</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#menu-principal" aria-controls="menu-principal"
+                aria-expanded="false" aria-label="Abrir menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu-principal">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="#secao-cadastro">Cadastro</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#secao-catalogo">Catálogo</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container my-4">
+
+        <div id="alerta-geral" class="alert d-none" role="alert"></div>
+
+        <section id="secao-cadastro" class="mb-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="h3 mb-0" id="titulo-formulario">Cadastrar produto</h1>
+                <button type="button" id="botao-alternar-formulario" class="btn btn-outline-success">
+                    Ocultar formulário
+                </button>
+            </div>
+
+            <div id="area-formulario" class="card card-body">
+                <p id="aviso-edicao" class="alert alert-warning d-none" role="status">
+                    Modo de edição: altere os dados e clique em "Salvar alterações".
+                </p>
+
+                <form id="formulario-produto" novalidate>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="campo-nome" class="form-label">Nome do produto</label>
+                            <input type="text" id="campo-nome" class="form-control">
+                            <div id="erro-nome" class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <label for="campo-categoria" class="form-label">Categoria</label>
+                            <select id="campo-categoria" class="form-select">
+                                <option value="">Selecione uma categoria</option>
+                                <option value="Ornamentais">Ornamentais</option>
+                                <option value="Temperos">Temperos</option>
+                                <option value="Horta">Horta</option>
+                            </select>
+                            <div id="erro-categoria" class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="campo-preco" class="form-label">Preço (R$)</label>
+                            <input type="number" id="campo-preco" class="form-control" step="0.01">
+                            <div id="erro-preco" class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="campo-desconto" class="form-label">Desconto (%)</label>
+                            <input type="number" id="campo-desconto" class="form-control" step="0.01">
+                            <div id="erro-desconto" class="invalid-feedback"></div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <label for="campo-ambiente" class="form-label">Ambiente indicado</label>
+                            <input type="text" id="campo-ambiente" class="form-control">
+                            <div id="erro-ambiente" class="invalid-feedback"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button type="submit" id="botao-salvar" class="btn btn-success">Cadastrar produto</button>
+                        <button type="button" id="botao-cancelar-edicao" class="btn btn-secondary d-none">
+                            Cancelar edição
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="secao-catalogo">
+            <h2 class="h3 mb-3">Catálogo</h2>
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-md-6">
+                    <label for="campo-busca" class="form-label">Buscar pelo nome</label>
+                    <input type="text" id="campo-busca" class="form-control" placeholder="Digite o nome do produto">
+                </div>
+                <div class="col-12 col-md-6">
+                    <label for="filtro-categoria" class="form-label">Filtrar por categoria</label>
+                    <select id="filtro-categoria" class="form-select">
+                        <option value="">Todas as categorias</option>
+                        <option value="Ornamentais">Ornamentais</option>
+                        <option value="Temperos">Temperos</option>
+                        <option value="Horta">Horta</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 mb-3">
+                <span id="contador-total" class="badge text-bg-dark fs-6">Total cadastrado: 4</span>
+                <span id="contador-exibidos" class="badge text-bg-secondary fs-6">Exibidos: 4</span>
+                <span id="contador-ornamentais" class="badge text-bg-success fs-6">Produtos ornamentais: 2</span>
+            </div>
+
+            <p id="aviso-lista-vazia" class="alert alert-info d-none" role="status">Nenhum produto encontrado.</p>
+
+            <div id="lista-produtos" class="row g-3"></div>
+        </section>
+    </main>
+
+    <div class="modal fade" id="modal-exclusao" tabindex="-1" aria-labelledby="titulo-modal-exclusao" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="titulo-modal-exclusao">Confirmar exclusão</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    Deseja realmente excluir o produto <strong id="nome-produto-exclusao"></strong>?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" id="botao-confirmar-exclusao" class="btn btn-danger">Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-light border-top py-3 mt-5">
+        <div class="container text-center">
+            <small>Viveiro Verde Perto · Desenvolvido por Lucas Paes · IFPI São Raimundo Nonato</small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/calculo.js"></script>
+    <script src="js/catalogo.js"></script>
+</body>
+</html>
