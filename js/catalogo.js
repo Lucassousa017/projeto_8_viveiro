@@ -1,4 +1,4 @@
-// catalogo.js - Parte 1: dados e exibição dos cards
+// catalogo.js - Catálogo do Viveiro Verde Perto
 
 // ===== Dados =====
 let produtos = [
@@ -9,6 +9,8 @@ let produtos = [
 ];
 
 let proximoId = 5;
+let idEmEdicao = null;
+let idParaExcluir = null;
 
 // ===== Elementos da página =====
 const listaProdutos = document.getElementById("lista-produtos");
@@ -19,7 +21,30 @@ const contadorOrnamentais = document.getElementById("contador-ornamentais");
 const campoBusca = document.getElementById("campo-busca");
 const filtroCategoria = document.getElementById("filtro-categoria");
 
-// ===== Filtro (busca + categoria combinadas) =====
+const formularioProduto = document.getElementById("formulario-produto");
+const campoNome = document.getElementById("campo-nome");
+const campoCategoria = document.getElementById("campo-categoria");
+const campoPreco = document.getElementById("campo-preco");
+const campoDesconto = document.getElementById("campo-desconto");
+const campoAmbiente = document.getElementById("campo-ambiente");
+const erroNome = document.getElementById("erro-nome");
+const erroCategoria = document.getElementById("erro-categoria");
+const erroPreco = document.getElementById("erro-preco");
+const erroDesconto = document.getElementById("erro-desconto");
+const erroAmbiente = document.getElementById("erro-ambiente");
+const alertaGeral = document.getElementById("alerta-geral");
+
+const tituloFormulario = document.getElementById("titulo-formulario");
+const areaFormulario = document.getElementById("area-formulario");
+const avisoEdicao = document.getElementById("aviso-edicao");
+const botaoSalvar = document.getElementById("botao-salvar");
+const botaoCancelarEdicao = document.getElementById("botao-cancelar-edicao");
+const botaoAlternarFormulario = document.getElementById("botao-alternar-formulario");
+const nomeProdutoExclusao = document.getElementById("nome-produto-exclusao");
+const botaoConfirmarExclusao = document.getElementById("botao-confirmar-exclusao");
+const modalExclusao = new bootstrap.Modal(document.getElementById("modal-exclusao"));
+
+// ===== Parte 1: exibição dos cards =====
 function obterProdutosFiltrados() {
     const termo = campoBusca.value.trim().toLowerCase();
     const categoria = filtroCategoria.value;
@@ -31,7 +56,6 @@ function obterProdutosFiltrados() {
     });
 }
 
-// ===== Criação de um card =====
 function criarCard(produto) {
     const coluna = document.createElement("div");
     coluna.className = "col-12 col-md-6 col-lg-4";
@@ -79,6 +103,14 @@ function criarCard(produto) {
     botaoExcluir.className = "btn btn-outline-danger btn-sm";
     botaoExcluir.textContent = "Excluir";
 
+    botaoEditar.addEventListener("click", function () {
+        iniciarEdicao(produto.id);
+    });
+
+    botaoExcluir.addEventListener("click", function () {
+        abrirModalExclusao(produto.id);
+    });
+
     botoes.append(botaoEditar, botaoExcluir);
     corpo.append(titulo, categoria, ambiente, precoOriginal, desconto, precoFinal, botoes);
     card.append(corpo);
@@ -87,7 +119,6 @@ function criarCard(produto) {
     return coluna;
 }
 
-// ===== Contadores =====
 function atualizarContadores(quantidadeExibida) {
     let totalOrnamentais = 0;
 
@@ -102,7 +133,6 @@ function atualizarContadores(quantidadeExibida) {
     contadorOrnamentais.textContent = "Produtos ornamentais: " + totalOrnamentais;
 }
 
-// ===== Exibição do catálogo =====
 function exibirCatalogo() {
     const listaFiltrada = obterProdutosFiltrados();
 
@@ -121,25 +151,10 @@ function exibirCatalogo() {
     atualizarContadores(listaFiltrada.length);
 }
 
-// ===== Eventos de busca e filtro =====
 campoBusca.addEventListener("input", exibirCatalogo);
 filtroCategoria.addEventListener("change", exibirCatalogo);
 
-// ===== Início =====
 // ===== Parte 2: validação e cadastro =====
-const formularioProduto = document.getElementById("formulario-produto");
-const campoNome = document.getElementById("campo-nome");
-const campoCategoria = document.getElementById("campo-categoria");
-const campoPreco = document.getElementById("campo-preco");
-const campoDesconto = document.getElementById("campo-desconto");
-const campoAmbiente = document.getElementById("campo-ambiente");
-const erroNome = document.getElementById("erro-nome");
-const erroCategoria = document.getElementById("erro-categoria");
-const erroPreco = document.getElementById("erro-preco");
-const erroDesconto = document.getElementById("erro-desconto");
-const erroAmbiente = document.getElementById("erro-ambiente");
-const alertaGeral = document.getElementById("alerta-geral");
-
 function mostrarErro(campo, erro, mensagem) {
     campo.classList.add("is-invalid");
     erro.textContent = mensagem;
@@ -161,6 +176,11 @@ function limparTodosOsErros() {
 function mostrarAlerta(mensagem, tipo) {
     alertaGeral.className = "alert alert-" + tipo;
     alertaGeral.textContent = mensagem;
+}
+
+function esconderAlerta() {
+    alertaGeral.className = "alert d-none";
+    alertaGeral.textContent = "";
 }
 
 // Campo vazio não vira zero: devolve null
@@ -248,6 +268,69 @@ function limparFormulario() {
     limparTodosOsErros();
 }
 
+// ===== Parte 3: edição, exclusão e formulário =====
+function buscarProdutoPorId(id) {
+    for (const produto of produtos) {
+        if (produto.id === id) {
+            return produto;
+        }
+    }
+    return null;
+}
+
+// ----- Edição -----
+function iniciarEdicao(id) {
+    const produto = buscarProdutoPorId(id);
+    if (produto === null) {
+        return;
+    }
+
+    idEmEdicao = id;
+
+    campoNome.value = produto.nome;
+    campoCategoria.value = produto.categoria;
+    campoPreco.value = produto.preco;
+    campoDesconto.value = produto.desconto;
+    campoAmbiente.value = produto.ambiente;
+
+    limparTodosOsErros();
+    esconderAlerta();
+
+    areaFormulario.classList.remove("d-none");
+    areaFormulario.classList.add("modo-edicao", "border-warning");
+    avisoEdicao.classList.remove("d-none");
+    botaoCancelarEdicao.classList.remove("d-none");
+    tituloFormulario.textContent = "Editar produto";
+    botaoSalvar.textContent = "Salvar alterações";
+    botaoAlternarFormulario.textContent = "Ocultar formulário";
+
+    campoNome.focus();
+}
+
+function sairDoModoEdicao() {
+    idEmEdicao = null;
+    limparFormulario();
+
+    areaFormulario.classList.remove("modo-edicao", "border-warning");
+    avisoEdicao.classList.add("d-none");
+    botaoCancelarEdicao.classList.add("d-none");
+    tituloFormulario.textContent = "Cadastrar produto";
+    botaoSalvar.textContent = "Cadastrar produto";
+}
+
+function salvarEdicao(dados) {
+    const produto = buscarProdutoPorId(idEmEdicao);
+    if (produto === null) {
+        return;
+    }
+
+    produto.nome = dados.nome;
+    produto.categoria = dados.categoria;
+    produto.preco = dados.preco;
+    produto.desconto = dados.desconto;
+    produto.ambiente = dados.ambiente;
+}
+
 formularioProduto.addEventListener("submit", function (evento) {
     evento.preventDefault();
 
@@ -258,10 +341,64 @@ formularioProduto.addEventListener("submit", function (evento) {
         return;
     }
 
-    cadastrarProduto(dados);
+    if (idEmEdicao === null) {
+        cadastrarProduto(dados);
+        mostrarAlerta("Produto cadastrado com sucesso!", "success");
+        limparFormulario();
+    } else {
+        salvarEdicao(dados);
+        sairDoModoEdicao();
+        mostrarAlerta("Alterações salvas com sucesso!", "success");
+    }
+
     exibirCatalogo();
-    mostrarAlerta("Produto cadastrado com sucesso!", "success");
-    limparFormulario();
     campoNome.focus();
 });
+
+botaoCancelarEdicao.addEventListener("click", function () {
+    sairDoModoEdicao();
+    esconderAlerta();
+});
+
+// ----- Exclusão com modal -----
+function abrirModalExclusao(id) {
+    const produto = buscarProdutoPorId(id);
+    if (produto === null) {
+        return;
+    }
+
+    idParaExcluir = id;
+    nomeProdutoExclusao.textContent = produto.nome;
+    modalExclusao.show();
+}
+
+botaoConfirmarExclusao.addEventListener("click", function () {
+    const idExcluido = idParaExcluir;
+
+    produtos = produtos.filter(function (produto) {
+        return produto.id !== idExcluido;
+    });
+
+    if (idEmEdicao === idExcluido) {
+        sairDoModoEdicao();
+    }
+
+    idParaExcluir = null;
+    modalExclusao.hide();
+    exibirCatalogo();
+    mostrarAlerta("Produto excluído com sucesso.", "success");
+});
+
+// ----- Mostrar / ocultar formulário -----
+botaoAlternarFormulario.addEventListener("click", function () {
+    areaFormulario.classList.toggle("d-none");
+
+    if (areaFormulario.classList.contains("d-none")) {
+        botaoAlternarFormulario.textContent = "Mostrar formulário";
+    } else {
+        botaoAlternarFormulario.textContent = "Ocultar formulário";
+    }
+});
+
+// ===== Início =====
 exibirCatalogo();
