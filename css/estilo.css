@@ -1,0 +1,56 @@
+/* estilo.css - Viveiro Verde Perto */
+
+:root {
+    --verde-escuro: #1b5e20;
+    --verde-claro: #e8f5e9;
+}
+
+body {
+    background-color: var(--verde-claro);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+/* Cards dos produtos */
+.card {
+    border: 1px solid #c8e6c9;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(27, 94, 32, 0.18);
+}
+
+.card-title {
+    color: var(--verde-escuro);
+}
+
+/* Formulário em modo de edição */
+.modo-edicao {
+    border-width: 2px;
+    background-color: #fffde7;
+}
+
+/* Foco visível para navegação por teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #f9a825;
+    outline-offset: 2px;
+}
+
+/* Evita rolagem horizontal em telas pequenas */
+html,
+body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+footer {
+    color: #333;
+}
