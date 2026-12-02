@@ -44,6 +44,20 @@ const nomeProdutoExclusao = document.getElementById("nome-produto-exclusao");
 const botaoConfirmarExclusao = document.getElementById("botao-confirmar-exclusao");
 const modalExclusao = new bootstrap.Modal(document.getElementById("modal-exclusao"));
 
+
+// funções para calculo 
+function calcularPrecoFinal(preco, desconto) {
+    return preco - (preco * desconto) / 100;
+}
+
+
+function formatarMoeda(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
 // ===== Parte 1: exibição dos cards =====
 function obterProdutosFiltrados() {
     const termo = campoBusca.value.trim().toLowerCase();
@@ -154,7 +168,7 @@ function exibirCatalogo() {
 campoBusca.addEventListener("input", exibirCatalogo);
 filtroCategoria.addEventListener("change", exibirCatalogo);
 
-// ===== Parte 2: validação e cadastro =====
+// ===== validação e cadastro =====
 function mostrarErro(campo, erro, mensagem) {
     campo.classList.add("is-invalid");
     erro.textContent = mensagem;
@@ -183,7 +197,7 @@ function esconderAlerta() {
     alertaGeral.textContent = "";
 }
 
-// Campo vazio não vira zero: devolve null
+// Campo vazio não vira zero, devolve null
 function lerNumero(campo) {
     if (campo.value.trim() === "") {
         return null;
@@ -268,7 +282,7 @@ function limparFormulario() {
     limparTodosOsErros();
 }
 
-// ===== Parte 3: edição, exclusão e formulário =====
+// ===== edição, exclusão e formulário =====
 function buscarProdutoPorId(id) {
     for (const produto of produtos) {
         if (produto.id === id) {
