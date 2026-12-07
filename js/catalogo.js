@@ -1,18 +1,19 @@
 // catalogo.js - Catálogo do Viveiro Verde Perto
 
-// ===== Dados =====
+// == O array é uma lisa de itens guardados em ordem. Objeto é uma ficha com varios campos, cada um com nome e valores.
+// let produtos cria a lista de todos os rodutos do catalago
 let produtos = [
     { id: 1, nome: "Muda ornamental pequena", categoria: "Ornamentais", preco: 20, desconto: 10, ambiente: "Interno" },
     { id: 2, nome: "Muda ornamental grande", categoria: "Ornamentais", preco: 40, desconto: 25, ambiente: "Externo" },
     { id: 3, nome: "Manjericão em vaso", categoria: "Temperos", preco: 12, desconto: 0, ambiente: "Externo" },
     { id: 4, nome: "Kit de sementes", categoria: "Horta", preco: 16, desconto: 50, ambiente: "Externo" }
 ];
-
+// idEmEdição Guarda o id do produto que está sendo editado. idParaExcuir guarda o id que o usuario clicou para excluir.
 let proximoId = 5;
 let idEmEdicao = null;
 let idParaExcluir = null;
 
-// ===== Elementos da página =====
+// Liga Java ao Html
 const listaProdutos = document.getElementById("lista-produtos");
 const avisoListaVazia = document.getElementById("aviso-lista-vazia");
 const contadorTotal = document.getElementById("contador-total");
@@ -20,28 +21,31 @@ const contadorExibidos = document.getElementById("contador-exibidos");
 const contadorOrnamentais = document.getElementById("contador-ornamentais");
 const campoBusca = document.getElementById("campo-busca");
 const filtroCategoria = document.getElementById("filtro-categoria");
-
+//Formulario e campos
 const formularioProduto = document.getElementById("formulario-produto");
 const campoNome = document.getElementById("campo-nome");
 const campoCategoria = document.getElementById("campo-categoria");
 const campoPreco = document.getElementById("campo-preco");
 const campoDesconto = document.getElementById("campo-desconto");
 const campoAmbiente = document.getElementById("campo-ambiente");
+// Mensagem de erro e alerta
 const erroNome = document.getElementById("erro-nome");
 const erroCategoria = document.getElementById("erro-categoria");
 const erroPreco = document.getElementById("erro-preco");
 const erroDesconto = document.getElementById("erro-desconto");
 const erroAmbiente = document.getElementById("erro-ambiente");
 const alertaGeral = document.getElementById("alerta-geral");
-
+// Edição e visibilidade
 const tituloFormulario = document.getElementById("titulo-formulario");
 const areaFormulario = document.getElementById("area-formulario");
 const avisoEdicao = document.getElementById("aviso-edicao");
 const botaoSalvar = document.getElementById("botao-salvar");
 const botaoCancelarEdicao = document.getElementById("botao-cancelar-edicao");
-const botaoAlternarFormulario = document.getElementById("botao-alternar-formulario");
+const botaoAlternarFormulario = document.getElementById("botao-alternar-formulario");  //botão de ocultar o formulário.
+//Exclusão
 const nomeProdutoExclusao = document.getElementById("nome-produto-exclusao");
 const botaoConfirmarExclusao = document.getElementById("botao-confirmar-exclusao");
+//cria ocontrole do modal do Bootstrap, que oferece show() e hide()
 const modalExclusao = new bootstrap.Modal(document.getElementById("modal-exclusao"));
 
 
@@ -70,9 +74,11 @@ function obterProdutosFiltrados() {
     });
 }
 
+// A função criarcard recebe um produto e monta o card com JavaScript puro. 
+
 function criarCard(produto) {
     const coluna = document.createElement("div");
-    coluna.className = "col-12 col-md-6 col-lg-4";
+    coluna.className = "col-12 col-md-6 col-lg-4";  // Cria a coluna da grade. define 1, 2 ou 3 colunas.
 
     const card = document.createElement("div");
     card.className = "card h-100";
@@ -191,12 +197,12 @@ function mostrarAlerta(mensagem, tipo) {
     alertaGeral.className = "alert alert-" + tipo;
     alertaGeral.textContent = mensagem;
 }
+//aparece a menssagem decadastro ou erro apos o cadastro
 
 function esconderAlerta() {
-    alertaGeral.className = "alert d-none";
+    alertaGeral.className = "alert d-none";  
     alertaGeral.textContent = "";
-}
-
+}   
 // Campo vazio não vira zero, devolve null
 function lerNumero(campo) {
     if (campo.value.trim() === "") {
